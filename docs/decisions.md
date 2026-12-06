@@ -85,3 +85,16 @@ Permission: `docs/permissions/city_nekretnine.md`.
 - Stored outside the repository; opened and checked in `notebooks/03_open_city_listings.ipynb`.
 
 From now on nobody edits this file. Any cleaning happens in code that reads it.
+
+## 2026-12-06 — Request form version 2
+
+Version 2 of the request form was published on 2026-12-06 at the same link as version 1.
+
+Changes from version 1:
+- The consent text names possible publication of aggregated results and says answers cannot be withdrawn after sending.
+- A new page 2 asks for the respondent's own must-have conditions (budget, area, rooms, pets, part of the city).
+- The form contains no example request.
+
+Version 1 responses stay valid; they have no page 2 and are marked `form_v1` in the response sheet.
+
+The consent text and privacy settings of version 2 were reviewed by Tarik Bajrović on Dec 6th 2026
