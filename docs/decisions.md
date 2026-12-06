@@ -71,3 +71,17 @@ Form link: [[Link to form](https://docs.google.com/forms/d/e/1FAIpQLSd2m4VkWiGGZ
 Test requests will be kept separate and unread by the team
 members developing and tuning the system. The consent text and form privacy settings were reviewed by
 Tarik Bajrović on 2026-11-30.
+
+## 2026-12-05 — CITY Nekretnine listing set collected and frozen
+
+Collected with `notebooks/02_collect_citynekretnine.ipynb` (public listing pages from the
+site's sitemap, one request every 3 seconds, no photos, contacts removed).
+Permission: `docs/permissions/city_nekretnine.md`.
+
+- Rows: 434 long-term rental apartment listings (406 already rented, 28 available)
+- Collected on: 2026-12-05
+- SHA-256 of `listings.csv`: `9768f1e5c3f5d0a5ab87300820e1b4c1b5a510d337e07706146684acef758fbc`
+- Phone numbers / e-mails left in text: 0 / 0
+- Stored outside the repository; opened and checked in `notebooks/03_open_city_listings.ipynb`.
+
+From now on nobody edits this file. Any cleaning happens in code that reads it.
