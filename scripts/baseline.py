@@ -129,6 +129,9 @@ def prepare_listings(df: pd.DataFrame) -> pd.DataFrame:
     df["area"] = pd.to_numeric(df["area_m2"].replace("", None), errors="coerce")
     df["rooms_n"] = pd.to_numeric(df["rooms"].replace("", None), errors="coerce")
     df.loc[df["rooms_n"] > 10, "rooms_n"] = float("nan")          # data error (e.g. 60 rooms)
+    # If the rooms field is missing or implausible, take the flat type from the title ("Dvosoban stan - ...").
+    title_rooms = df["title"].map(lambda t: next((n for w, n in WORD_ROOMS.items() if w in fold(t)), float("nan")))
+    df["rooms_n"] = df["rooms_n"].fillna(title_rooms)
     text = (df["title"] + " " + df["features"].str.replace("|", " ") + " " + df["description_anonymized"])
     df["doc"] = text
     ft = text.map(fold)
