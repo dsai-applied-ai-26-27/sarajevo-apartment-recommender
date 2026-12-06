@@ -1,14 +1,23 @@
+What is in data/ (updated 6 December 2026)
+
+The real listing data is NOT in this repository (the repository is public).
+Primary source: CITY Nekretnine, 434 long-term rental listings in Sarajevo, collected
+on 5 December 2026 with written permission (docs/permissions/city_nekretnine.md).
+The frozen file is kept on the team's Google Drive; its row count and SHA-256 are in
+docs/decisions.md and it is opened in notebooks/03_open_city_listings.ipynb.
+Folders data/raw/ and data/requests/ (form answers) are git-ignored.
+
+Files committed here (Week 7, kept for reference):
+
 apartments_for_rent_classified_10K.csv
-UCI backup dataset. Loaded and inspected: 10,000 rows, 22 columns.
+UCI backup dataset, development backup only. 10,000 rows, 22 columns.
 Source: https://archive.ics.uci.edu/dataset/555/apartment+for+rent+classified
 License: CC BY 4.0.
 
 RentalFinder_synthetic_10.csv
-10 fictional listings used to test the code while waiting for OLX permission.
-Not real OLX listings and not an evaluation dataset.
+10 fictional listings written to test the code in Week 7.
+Not real listings and not an evaluation dataset.
 
 pilot_listings_TEMPLATE.csv
-Empty schema for the planned Sarajevo listing dataset.
-
-OLX permission is still pending. Requested access methods:
-approved automated retrieval, official API, or CSV/JSON export.
+Week 7 schema planned for OLX listings. Not used: OLX did not give permission,
+and the CITY Nekretnine data uses the columns listed in notebooks/02_collect_citynekretnine.ipynb.
