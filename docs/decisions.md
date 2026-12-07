@@ -29,7 +29,7 @@ They will not be presented as currently available apartments.
 ### Secondary source: Doma.ba
 
 Doma.ba agreed to provide a CSV/JSON export of Sarajevo rental
-apartment listings. The export has not yet been received.
+apartment listings. We have received the export and it contains around 50 listings.
 
 It excludes advertiser information, contacts, exact addresses
 and photographs. The conditions are:
