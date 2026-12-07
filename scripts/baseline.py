@@ -9,11 +9,15 @@
    For a request that requires pets, listings that say pets are allowed come first; listings that do not
    mention pets are kept but ranked after them (they are unverified, not broken).
 
+Trivial reference (method="trivial"): the same rules, but the surviving listings in a fixed random order
+(seed 2026). It shows how much the word overlap adds on top of the rules.
+
 Evaluation helpers: violation rate@5 and unverified rate@5 against the page-2 answers, and nDCG@5 from
 two raters' 0-3 relevance ratings of the pooled top-5 lists.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 import unicodedata
@@ -169,13 +173,23 @@ def check(listing: pd.Series, c: dict) -> tuple[list[str], list[str]]:
 
 
 # ------------------------------------------------------------------ ranking
-def rank(listings: pd.DataFrame, requests: pd.DataFrame, use_stemming: bool = True, k: int = K) -> pd.DataFrame:
+SEED = 2026
+
+
+def rank(listings: pd.DataFrame, requests: pd.DataFrame, use_stemming: bool = True, k: int = K,
+         method: str = "baseline") -> pd.DataFrame:
+    """method="baseline": rules + TF-IDF word overlap. method="trivial": rules + fixed random order."""
+    import numpy as np
     vec = TfidfVectorizer(analyzer=analyzer(use_stemming))
     X = vec.fit_transform(listings["doc"])
     rows = []
     for _, req in requests.iterrows():
         c = parse_request(req["request_text"])
-        sims = cosine_similarity(vec.transform([req["request_text"]]), X).ravel()
+        if method == "trivial":
+            seed = SEED + int(hashlib.sha256(str(req["request_id"]).encode()).hexdigest()[:8], 16) % 10_000
+            sims = np.random.default_rng(seed).random(len(listings))
+        else:
+            sims = cosine_similarity(vec.transform([req["request_text"]]), X).ravel()
         cand = []
         for i, (_, lst) in enumerate(listings.iterrows()):
             broken, unver = check(lst, c)
@@ -184,7 +198,8 @@ def rank(listings: pd.DataFrame, requests: pd.DataFrame, use_stemming: bool = Tr
             pets_first = 0 if (not c["pets"] or lst.pets_status == "yes") else 1
             cand.append((pets_first, -sims[i], lst.key))
         for r, (_, neg, key) in enumerate(sorted(cand)[:k], 1):
-            rows.append({"request_id": req["request_id"], "rank": r, "listing_key": key, "score": round(-neg, 4)})
+            rows.append({"request_id": req["request_id"], "method": method, "rank": r, "listing_key": key,
+                         "score": round(-neg, 4)})
     return pd.DataFrame(rows)
 
 
@@ -209,6 +224,8 @@ def ndcg_at_k(top: pd.DataFrame, ratings: pd.DataFrame, k: int = K) -> pd.DataFr
     """ratings: request_id, listing_key, rater1, rater2 (0-3). Gain = mean of the two raters.
     Ideal DCG uses all judged listings of the request (the pool), so returning fewer than k is not rewarded."""
     ratings = ratings.copy()
+    ratings["listing_key"] = ratings["listing_key"].astype(str)
+    top = top.assign(listing_key=top["listing_key"].astype(str))
     ratings["gain"] = ratings[["rater1", "rater2"]].astype(float).mean(axis=1)
     gains = ratings.set_index(["request_id", "listing_key"])["gain"]
     out = []
@@ -224,7 +241,8 @@ def ndcg_at_k(top: pd.DataFrame, ratings: pd.DataFrame, k: int = K) -> pd.DataFr
 def rating_sheet(top: pd.DataFrame, listings: pd.DataFrame, requests: pd.DataFrame, seed: int = 2026) -> pd.DataFrame:
     """Pooled top-k lists in random order per request, without system name or rank (raters are blind)."""
     pool = top[["request_id", "listing_key"]].drop_duplicates()
-    pool = pool.merge(requests[["request_id", "request_text"]], on="request_id")
+    must = [c for c in requests.columns if any(h in fold(c) for h in ("kirij", "povrsin", "broj sob", "ljubim", "opcin"))]
+    pool = pool.merge(requests[["request_id", "request_text"] + must], on="request_id")
     pool = pool.merge(listings[["key", "title", "price_raw", "area_m2", "rooms", "municipality", "neighborhood",
                                 "features", "description_anonymized"]], left_on="listing_key", right_on="key")
     pool = pool.drop(columns="key").sample(frac=1, random_state=seed).sort_values("request_id", kind="stable")
