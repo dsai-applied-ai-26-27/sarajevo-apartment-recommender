@@ -2,5 +2,7 @@
 data/pilot/
 data/raw/
 data/backup/
+# Form answers (dev/test requests) are never committed
+data/requests/
 *.7z
 .ipynb_checkpoints/
