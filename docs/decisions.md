@@ -98,3 +98,33 @@ Changes from version 1:
 Version 1 responses stay valid; they have no page 2 and are marked `form_v1` in the response sheet.
 
 The consent text and privacy settings of version 2 were reviewed by Tarik Bajrović on Dec 6th 2026
+
+## 2026-12-08 — Four answers corrected to match the committed baseline (pets, stemming)
+
+Written before any run on the development requests.
+
+The four answers said that a listing that does not mention pets is excluded when the request
+requires pets. The baseline code committed on 6 December (`scripts/baseline.py`, commit a9e6ff0)
+does something different, and we keep the code:
+
+- a listing that says pets are **not** allowed is removed (broken constraint);
+- a listing that does **not mention** pets is kept, but ranked after listings that allow pets
+  (unverified, not broken);
+- the raters score such a listing 0 (`docs/rating_guide.md`), so it earns no nDCG credit.
+
+Reason: only 1 of 434 listings mentions pets, so excluding unverified listings would leave almost
+every pet request with an empty top 5 for every method. The metric is unchanged (nDCG@5), and the
+unverified rate@5 is reported next to it.
+
+The four answers also said the baseline is "reported with and without stemming". The notebook runs
+it with stemming only, and a no-stemming run would return listings the raters have not scored, so
+we report the baseline with stemming only. The four answers in `docs/comparison_2026-12-14.md`
+now say both things.
+
+## 2026-12-08 — Duplicate (reposted) listings check
+
+Run `scripts/check_duplicates.py` on the frozen file before the first development run.
+
+- Pairs with the same description: [n]
+- Pairs with the same rooms, area, price and part of the city and very similar text: [n]
+- Decision: [none found, nothing changes / these listing IDs are dropped in code: ...]
