@@ -12,7 +12,7 @@
 
 ### 1. Baseline
 
-**What it is.** Word overlap plus hard-constraint rules. Listings that break the request's hard constraints on price, area, rooms or pets are removed, and the rest are ranked by TF-IDF cosine similarity to the request text (lowercase, diacritic folding, Croatian rule-based stemmer; reported with and without stemming). Price, area and rooms are checked exactly from structured fields; pets is read from the listing text, and a listing that does not mention pets is unverified when the request requires pets, so it is excluded.
+**What it is.** Word overlap plus hard-constraint rules. Listings that break the request's hard constraints on price, area, rooms or pets are removed, and the rest are ranked by TF-IDF cosine similarity to the request text (lowercase, diacritic folding, Croatian rule-based stemmer). Price, area and rooms are checked exactly from structured fields; pets is read from the listing text. A listing that says pets are not allowed is removed. A listing that does not mention pets is unverified: it is kept but ranked after listings that allow pets, and the raters score it 0. *(Corrected 2026-12-08: pets rule and stemming, to match the code committed before any run; see `docs/decisions.md`.)*
 
 **Why beating it would mean something.** It is what a careful person could build with a keyword search and a filter, and it already respects the hard constraints, so our approach cannot win just by avoiding broken constraints. Any gain in nDCG@5 has to come from what rules cannot do: conditions and preferences written only in the free text, and Bosnian wording. It uses the same frozen listings, the same requests and the same preprocessing as our approach.
 
@@ -22,11 +22,11 @@ A careful person could run it without our model and know what the number means: 
 
 **Unit we keep together.** One listing (one apartment) in the frozen CITY Nekretnine set.
 
-**Why this unit prevents leakage.** The 434-row file was frozen and its SHA-256 recorded in `docs/decisions.md` before any tuning, and the notebook refuses to run on any other file. Nobody edits it; cleaning happens in code that reads it, so what we tune on and what we test on cannot drift. Reposted apartments (a new listing ID for the same flat) are checked by content before any evaluation; this check is still to do.
+**Why this unit prevents leakage.** The 434-row file was frozen and its SHA-256 recorded in `docs/decisions.md` before any tuning, and the notebook refuses to run on any other file. Nobody edits it; cleaning happens in code that reads it, so what we tune on and what we test on cannot drift. Reposted apartments (a new listing ID for the same flat) are checked by content before any evaluation with `scripts/check_duplicates.py`; the result is in `docs/decisions.md`.
 
 **Sizes (training / validation / test).** Training: none, there is no trained model. Listings: 434 in the frozen set (406 already rented and used for offline evaluation only, 28 available). Requests from the request form: 10 for development and about 40 held out for the test.
 
-**Where the split is written down.** Listings: `docs/decisions.md` (hash, row count, date) and the hash check in `notebooks/03_open_city_listings.ipynb`. Requests: **[fill in: planned file or notebook, with fixed seed]**, written before any tuning; only request IDs and a hash of the test file are committed, never request texts.
+**Where the split is written down.** Listings: `docs/decisions.md` (hash, row count, date) and the hash check in `notebooks/03_open_city_listings.ipynb`. Requests: `scripts/split_requests.py` (fixed seed 2026, 10 development requests, the rest test), written and committed on 6 December before any tuning (commit e4fd7fc); it is run once by the form owner, Amila Snagić, who keeps `test.csv`; only request IDs and a hash of the test file are committed, never request texts.
 
 - [x] The test set is locked. We will not look at it while choosing methods or settings.
 
@@ -46,7 +46,7 @@ A careful person could run it without our model and know what the number means: 
 
 **What we will do.** Get form v2 reviewed by Tarik Bajrović and publish it. Recruit through faculty student groups and personal networks, and count complete v2 answers every week. If we have fewer than 30 at the closing date, extend once; after that, report with wide confidence intervals and say so.
 
-**Who owns it, and by when.** **[fill in: name]**; form closes **[fill in: date]**.
+**Who owns it, and by when.** Amila Snagić (form owner); the form closes on 10 December 2026. Status in part 6 below.
 
 ---
 
@@ -64,11 +64,64 @@ Received 24 November 2026 by e-mail, granted to Tarik Bajrović on behalf of the
 
 ---
 
-## Comparison
+---
 
-An error is a hard constraint broken, or a relevant listing missing from the top 5.
+# Comparison sheet (validation only)
 
-| Method | Errors in the top 5 | nDCG@5 | Notes |
+Every number below is on the **validation (dev) requests**. The test requests stay unread; they are scored once, in the report on 4 January.
+
+## 1. Run
+
+- **Who ran it:** [name], [date]
+- **What:** `notebooks/04_baseline.ipynb`, *Runtime → Run all* in Colab, first cell to last, no edits.
+- **Clean clone:** yes. The first cell deletes any old copy and clones the repository fresh; commit `[hash printed by the notebook]`.
+- **Listings:** frozen CITY Nekretnine file, SHA-256 checked in the notebook (434 rows, `docs/decisions.md`).
+- **Split file:** yes, the one named in the four answers: `scripts/split_requests.py`, seed 2026. `dev.csv` SHA-256: `[printed by the notebook]`; [n] dev requests. The notebook never reads `test.csv`.
+- **Run time:** [s]. **Seed:** 2026.
+
+## 2. Baseline
+
+Word overlap plus hard-constraint rules: constraints are read from the request text, listings that break them are removed, the rest are ranked by TF-IDF similarity to the request.
+
+| | nDCG@5, validation | 95% bootstrap CI | Requests |
 |---|---|---|---|
-| Baseline (word overlap plus hard-constraint rules) | **[fill in after the run]** | **[fill in]** | Required. Notebook: **[fill in, e.g. `notebooks/04_baseline.ipynb`]** |
-| Approach (Llama extraction and re-ranking) | not run | not run | |
+| **Baseline** | [ ] | [ – ] | [n] |
+| **Trivial reference:** the same rules, then a fixed random order (seed 2026) | [ ] | [ – ] | [n] |
+
+Supporting number (validation): violation rate@5, baseline [ ], trivial [ ]. Unverified rate@5: baseline [ ], trivial [ ].
+
+## 3. Our approach
+
+**Llama extraction and re-ranking: not run.** Missing piece: the approach is not built yet. There is no extraction or re-ranking code in the repository, so nothing could run on the dev requests. Data is open and the baseline runs; no training is involved. It will run on the same dev requests and the same metric before the 4 January report.
+
+## 4. Comparison
+
+| Method | nDCG@5, validation | 95% bootstrap CI |
+|---|---|---|
+| Reference (rules + random order) | [ ] | [ – ] |
+| Baseline (rules + word overlap) | [ ] | [ – ] |
+| Our approach (Llama) | not run | not run |
+
+[One sentence: the approach is not run, so there is no comparison yet. Whether the baseline beats the reference: only if the intervals do not overlap / the difference is larger than the interval.]
+
+## 5. Five errors (validation)
+
+Each id is a dev request and a listing in the frozen set. "Costly" means the mistake nDCG@5 is for: a relevant listing missing from the top 5, or a weak or must-have-breaking listing ranked high.
+
+| # | Validation id | What the baseline did | What the approach did | Why this is the costly mistake |
+|---|---|---|---|---|
+| 1 | R0__ / listing ____ | | not run | |
+| 2 | R0__ / listing ____ | | not run | |
+| 3 | R0__ / listing ____ | | not run | |
+| 4 | R0__ / listing ____ | | not run | |
+| 5 | R0__ / listing ____ | | not run | |
+
+## 6. Open risk
+
+**Still open: too few test requests.** Since 30 November: form v2 with the must-have page was published on 6 December, v1 was closed on [date], and the form closed on 10 December with [n] usable answers ([n] dev, [n] test). [If fewer than 30 test requests: the CI will be wide, so we report nDCG@5 with its interval and per request, and say so.]
+**Owner:** Amila Snagić. **Next step and date:** [e.g. final count and per-request table in `docs/` by 21 December].
+
+## 7. Our feedback
+
+[One short paragraph: the change named in the professor's feedback, and what we changed.]
+**File changed:** `[path]`
