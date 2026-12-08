@@ -24,7 +24,7 @@ A careful person could run it without our model and know what the number means: 
 
 **Why this unit prevents leakage.** The 434-row file was frozen and its SHA-256 recorded in `docs/decisions.md` before any tuning, and the notebook refuses to run on any other file. Nobody edits it; cleaning happens in code that reads it, so what we tune on and what we test on cannot drift. Reposted apartments (a new listing ID for the same flat) are checked by content before any evaluation with `scripts/check_duplicates.py`; the result is in `docs/decisions.md`.
 
-**Sizes (training / validation / test).** Training: none, there is no trained model. Listings: 434 in the frozen set (406 already rented and used for offline evaluation only, 28 available). Requests from the request form: 10 for development and about 40 held out for the test.
+**Sizes (training / validation / test).** Training: none, there is no trained model. Listings: 434 in the frozen set (406 already rented and used for offline evaluation only, 28 available). One reposted listing is dropped in code, so every method ranks 433 (`docs/decisions.md`, 2026-12-08). Requests from the request form: 10 for development and about 40 held out for the test.
 
 **Where the split is written down.** Listings: `docs/decisions.md` (hash, row count, date) and the hash check in `notebooks/03_open_city_listings.ipynb`. Requests: `scripts/split_requests.py` (fixed seed 2026, 10 development requests, the rest test), written and committed on 6 December before any tuning (commit e4fd7fc); it is run once by the form owner, Amila Snagić, who keeps `test.csv`; only request IDs and a hash of the test file are committed, never request texts.
 
@@ -75,7 +75,7 @@ Every number below is on the **validation (dev) requests**. The test requests st
 - **Who ran it:** [name], [date]
 - **What:** `notebooks/04_baseline.ipynb`, *Runtime → Run all* in Colab, first cell to last, no edits.
 - **Clean clone:** yes. The first cell deletes any old copy and clones the repository fresh; commit `[hash printed by the notebook]`.
-- **Listings:** frozen CITY Nekretnine file, SHA-256 checked in the notebook (434 rows, `docs/decisions.md`).
+- **Listings:** frozen CITY Nekretnine file, SHA-256 checked in the notebook (434 rows; 433 after the one reposted listing is dropped in code, `docs/decisions.md`).
 - **Split file:** yes, the one named in the four answers: `scripts/split_requests.py`, seed 2026. `dev.csv` SHA-256: `[printed by the notebook]`; [n] dev requests. The notebook never reads `test.csv`.
 - **Run time:** [s]. **Seed:** 2026.
 
