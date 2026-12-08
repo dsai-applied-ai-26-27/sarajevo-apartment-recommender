@@ -124,11 +124,14 @@ def gold_constraints(row: pd.Series) -> dict:
 
 # ------------------------------------------------------------------ listings
 PETS_YES = re.compile(r"ljubim\w* (?:su )?(?:dozvolj|dobrodosl)|dozvolj\w* (?:su )?(?:i )?(?:kucni )?ljubim|pet friendly")
+# Reposted listings dropped in code (the frozen file is never edited). See docs/decisions.md, 2026-12-08.
+DUPLICATES_DROPPED = {"55204608"}   # same flat as 55205120 (Vogosca, Kobilja glava, 80 m2)
+
 PETS_NO = re.compile(r"(?:nisu|nije) dozvolj\w* (?:kucni )?ljubim|bez (?:kucnih )?ljubimaca|ljubimci nisu|ne primamo (?:kucne )?ljubim")
 
 
 def prepare_listings(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.copy()
+    df = df[~df["listing_id"].astype(str).isin(DUPLICATES_DROPPED)].copy()
     df["price"] = pd.to_numeric(df["price_km"].replace("", None), errors="coerce")
     df["area"] = pd.to_numeric(df["area_m2"].replace("", None), errors="coerce")
     df["rooms_n"] = pd.to_numeric(df["rooms"].replace("", None), errors="coerce")
