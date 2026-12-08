@@ -123,8 +123,15 @@ now say both things.
 
 ## 2026-12-08 — Duplicate (reposted) listings check
 
-Run `scripts/check_duplicates.py` on the frozen file before the first development run.
+Run with `scripts/check_duplicates.py` on the frozen file (hash matched, 434 rows) on 2026-12-08,
+before the first development run. Each pair was then compared field by field.
 
-- Pairs with the same description: [n]
-- Pairs with the same rooms, area, price and part of the city and very similar text: [n]
-- Decision: [none found, nothing changes / these listing IDs are dropped in code: ...]
+- Pairs with the same description: 0
+- Pairs with the same rooms, area, price and municipality and text similarity >= 0.9: 3
+  - 54519981 / 66610604 (studio, Marijin Dvor): the first listing says the agency rents **two** studios
+    in the building; build years and features differ. Two flats, both kept.
+  - 67647794 / 70278726 (Sarajevo Tower): 17th floor vs 16th floor. Two flats, both kept.
+  - 55204608 / 55205120 (Vogošća, Kobilja glava, 80 m², 1st floor): same street, floor, size and price,
+    IDs posted almost together; the second adds balcony and intercom. Treated as one flat posted twice.
+- Decision: 55204608 is dropped in code (`DUPLICATES_DROPPED` in `scripts/baseline.py`). The frozen file
+  is unchanged; every method sees **433 listings**.
