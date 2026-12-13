@@ -72,27 +72,27 @@ Every number below is on the **validation (dev) requests**. The test requests st
 
 ## 1. Run
 
-- **Who ran it:** [name], [date]
+- **Who ran it:** Tarik Bajrović, 13 December 2026.
 - **What:** `notebooks/04_baseline.ipynb`, *Runtime → Run all* in Colab, first cell to last, no edits.
-- **Clean clone:** yes. The first cell deletes any old copy and clones the repository fresh; commit `[hash printed by the notebook]`.
+- **Clean clone:** yes. The first cell deletes any old copy and clones the repository fresh; commit `b3ee53f`.
 - **Listings:** frozen CITY Nekretnine file, SHA-256 checked in the notebook (434 rows; 433 after the one reposted listing is dropped in code, `docs/decisions.md`).
-- **Split file:** yes, the one named in the four answers: `scripts/split_requests.py`, seed 2026. `dev.csv` SHA-256: `[printed by the notebook]`; [n] dev requests. The notebook never reads `test.csv`.
-- **Run time:** [s]. **Seed:** 2026.
+- **Split file:** yes, the one named in the four answers: `scripts/split_requests.py`, seed 2026, run once by Amila Snagić. `dev.csv` SHA-256 `b0b810ab7abc92812e7042d681b288568ddfc5e5e724656a347a82edfbb67615`; 10 dev requests (R004, R009, R011, R012, R015, R016, R022, R023, R024, R028). The notebook never reads `test.csv`.
+- **Run time:** 23 s. **Seed:** 2026.
 
 ## 2. Baseline
 
 Word overlap plus hard-constraint rules: constraints are read from the request text, listings that break them are removed, the rest are ranked by TF-IDF similarity to the request.
 
-| | nDCG@5, validation | 95% bootstrap CI | Requests |
-|---|---|---|---|
-| **Baseline** | [ ] | [ – ] | [n] |
-| **Trivial reference:** the same rules, then a fixed random order (seed 2026) | [ ] | [ – ] | [n] |
+| | nDCG@5, validation | 95% bootstrap CI | Violation rate@5, validation | Unverified rate@5, validation |
+|---|---|---|---|---|
+| **Baseline** | [ ] | [ – ] | 0.66 | 0.02 |
+| **Trivial reference:** the same rules, then a fixed random order (seed 2026) | [ ] | [ – ] | 0.80 | 0.04 |
 
-Supporting number (validation): violation rate@5, baseline [ ], trivial [ ]. Unverified rate@5: baseline [ ], trivial [ ].
+10 dev requests, top 5 each; every method returned 5 listings for every request. Violation rate@5 is the share of the top 5 that break a must-have from page 2 of the form.
 
 ## 3. Our approach
 
-**Llama extraction and re-ranking: not run.** Missing piece: the approach is not built yet. There is no extraction or re-ranking code in the repository, so nothing could run on the dev requests. Data is open and the baseline runs; no training is involved. It will run on the same dev requests and the same metric before the 4 January report.
+**Llama extraction and re-ranking: not run.** Missing piece: the approach is not built yet. There is no extraction or re-ranking code in the repository, so nothing could run on the dev requests. Data is open and the baseline runs; no training is involved. It will run on the same 10 dev requests and the same metric before the 4 January report.
 
 ## 4. Comparison
 
@@ -102,24 +102,26 @@ Supporting number (validation): violation rate@5, baseline [ ], trivial [ ]. Unv
 | Baseline (rules + word overlap) | [ ] | [ – ] |
 | Our approach (Llama) | not run | not run |
 
-[One sentence: the approach is not run, so there is no comparison yet. Whether the baseline beats the reference: only if the intervals do not overlap / the difference is larger than the interval.]
+Our approach did not run, so there is no approach-versus-baseline result. [Baseline vs reference: win only if the difference is larger than the bootstrap interval.]
+
+What the run already shows (validation): in 7 of the 10 dev requests the text states no price limit, so the baseline cannot see the budget the person gave on page 2, and 66% of its top-5 slots break a must-have. Reading conditions that are implied or missing from the text is the gap our approach has to close.
 
 ## 5. Five errors (validation)
 
-Each id is a dev request and a listing in the frozen set. "Costly" means the mistake nDCG@5 is for: a relevant listing missing from the top 5, or a weak or must-have-breaking listing ranked high.
+Each id is a dev request and a listing in the frozen set. "Costly" means the mistake nDCG@5 is for: a listing that breaks a must-have ranked high (it is rated 0), or relevant listings missing from the top 5.
 
 | # | Validation id | What the baseline did | What the approach did | Why this is the costly mistake |
 |---|---|---|---|---|
-| 1 | R0__ / listing ____ | | not run | |
-| 2 | R0__ / listing ____ | | not run | |
-| 3 | R0__ / listing ____ | | not run | |
-| 4 | R0__ / listing ____ | | not run | |
-| 5 | R0__ / listing ____ | | not run | |
+| 1 | R004 / 63186557 | Ranked a four-room flat at 800 KM **first**. The request says "pet friendly", which the rules do not catch, and gives no price or rooms in the text. | not run | Page 2 says at most 600 KM, two rooms, pets required. The top slot breaks two must-haves and pets is unverified, so it scores 0 where nDCG@5 weighs most; all 5 results break the price. |
+| 2 | R011 / 71772355 | Ranked a two-room, 54 m² flat first. The text says the flat is for **4 people** near Grbavica; the rules read no room count from that. | not run | Page 2 asks for three rooms and at least 60 m². A flat too small for the household at rank 1 is the miss the person would notice first; 4 of the 5 results break rooms. |
+| 3 | R015 / 46791896 | Read "od 50 do 60m2" as **at least 60 m²**. All 5 results are exactly 60 m²; every two-room flat of 50–59 m² was filtered out. | not run | The listing itself fits, but the rule removed listings the person explicitly allowed. Relevant listings missing from the top 5 lower nDCG@5 and no violation rate shows it. |
+| 4 | R028 / 56550888 | Ranked a 1,600 KM flat first: the text has no budget, so nothing was filtered on price. | not run | Page 2 says at most 600 KM. A flat at almost three times the budget in the top slot is useless to the person and scores 0; 3 of the 5 results break the price. |
+| 5 | R024 / 77575569 | Ranked a 900 KM flat third. It treated "po mogućnosti dvosoban" (preferably two rooms) as a hard rule but saw no budget in the text. | not run | Page 2 says at most 500 KM. The baseline enforces a soft wish and misses the real limit; 3 of the 5 results break the price. |
 
 ## 6. Open risk
 
-**Still open: too few test requests.** Since 30 November: form v2 with the must-have page was published on 6 December, v1 was closed on [date], and the form closed on 10 December with [n] usable answers ([n] dev, [n] test). [If fewer than 30 test requests: the CI will be wide, so we report nDCG@5 with its interval and per request, and say so.]
-**Owner:** Amila Snagić. **Next step and date:** [e.g. final count and per-request table in `docs/` by 21 December].
+**Still open: too few test requests.** Since 30 November: form v2 with the must-have page was published on 6 December and the form closed on [date] with [n] usable answers: 10 dev, [n] test (`scripts/split_requests.py` output, test SHA-256 `[ ]`). [If fewer than 30 test requests: the interval on the test set will be wide, so we report nDCG@5 with its interval and per request, and say so.]
+**Owner:** Amila Snagić. **Next step and date:** final request count and the per-request nDCG@5 table on the dev set in `docs/` by 21 December 2026.
 
 ## 7. Our feedback
 
