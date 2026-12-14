@@ -120,8 +120,8 @@ Each id is a dev request and a listing in the frozen set. "Costly" means the mis
 
 ## 6. Open risk
 
-**Still open: too few test requests.** Since 30 November: form v2 with the must-have page was published on 6 December and the form closed on [date] with [n] usable answers: 10 dev, [n] test (`scripts/split_requests.py` output, test SHA-256 `[ ]`). [If fewer than 30 test requests: the interval on the test set will be wide, so we report nDCG@5 with its interval and per request, and say so.]
-**Owner:** Amila Snagić. **Next step and date:** final request count and the per-request nDCG@5 table on the dev set in `docs/` by 21 December 2026.
+**Still open: too few test requests.** Since 30 November: form v2 with the must-have page was published on 6 December; the form closed with 31 answers, all with consent, all usable, none with a phone number or e-mail. `scripts/split_requests.py` was run once on 13 December: 10 dev, **21 test** (`test.csv` SHA-256 `0263d1192d96abfe5d4d276daa682f73c4c87edcf29d63268923a234b6830c9d`, kept by Amila, unopened; `dev.csv` SHA-256 matches part 1). 21 is below the 30 we aimed for, so the interval on the test set will be wide: in the report we give nDCG@5 with its bootstrap interval and per request, and say so.
+**Owner:** Amila Snagić. **Next step and date:** the per-request nDCG@5 table on the dev set in `docs/` by 21 December 2026.
 
 ## 7. Our feedback
 
