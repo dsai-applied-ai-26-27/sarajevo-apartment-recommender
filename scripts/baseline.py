@@ -241,6 +241,28 @@ def ndcg_at_k(top: pd.DataFrame, ratings: pd.DataFrame, k: int = K) -> pd.DataFr
     return pd.DataFrame(out)
 
 
+def must_have_status(pairs: pd.DataFrame, listings: pd.DataFrame, requests: pd.DataFrame) -> pd.Series:
+    """For each (request_id, listing_key) row: "" if the listing meets every page-2 must-have the code can check
+    (price, area, rooms, pets), otherwise e.g. "broken: price;rooms" or "unverified: pets"."""
+    by_key = listings.assign(key=listings["key"].astype(str)).set_index("key")
+    gold = {r["request_id"]: gold_constraints(r) for _, r in requests.iterrows()}
+    out = []
+    for rid, key in zip(pairs["request_id"], pairs["listing_key"].astype(str)):
+        broken, unver = check(by_key.loc[key], gold[rid])
+        out.append(f"broken: {';'.join(broken)}" if broken else f"unverified: {';'.join(unver)}" if unver else "")
+    return pd.Series(out, index=pairs.index)
+
+
+def apply_must_have_rule(ratings: pd.DataFrame, listings: pd.DataFrame, requests: pd.DataFrame) -> pd.DataFrame:
+    """The rating guide's 0-rule, applied in code (decision 2026-12-20 in docs/decisions.md): a listing that breaks
+    or cannot be checked against a page-2 must-have gets 0 from both raters, whatever was written in the sheet."""
+    ratings = ratings.copy()
+    ratings["must_have"] = must_have_status(ratings, listings, requests)
+    ratings[["rater1", "rater2"]] = ratings[["rater1", "rater2"]].astype(float)
+    ratings.loc[ratings["must_have"] != "", ["rater1", "rater2"]] = 0.0
+    return ratings
+
+
 def rating_sheet(top: pd.DataFrame, listings: pd.DataFrame, requests: pd.DataFrame, seed: int = 2026) -> pd.DataFrame:
     """Pooled top-k lists in random order per request, without system name or rank (raters are blind)."""
     pool = top[["request_id", "listing_key"]].drop_duplicates()
@@ -250,4 +272,7 @@ def rating_sheet(top: pd.DataFrame, listings: pd.DataFrame, requests: pd.DataFra
                                 "features", "description_anonymized"]], left_on="listing_key", right_on="key")
     pool = pool.drop(columns="key").sample(frac=1, random_state=seed).sort_values("request_id", kind="stable")
     pool["rater1"], pool["rater2"] = "", ""
+    # Rows that break or cannot be checked against a must-have are filled with 0 by code; raters skip them.
+    pool["must_have"] = must_have_status(pool, listings, requests)
+    pool.loc[pool["must_have"] != "", ["rater1", "rater2"]] = "0"
     return pool
