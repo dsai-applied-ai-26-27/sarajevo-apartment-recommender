@@ -6,6 +6,10 @@ Each row is one request and one listing. Rows are shuffled and do not say which 
 
 ## How to rate
 
+**Since 20 December 2026:** rows whose listing breaks or cannot be checked against a must-have on price,
+area, rooms or pets are already filled with **0** by code, and the `must_have` column says why
+(e.g. `broken: price`). Skip those rows. Rate only the empty ones. (Decision in `docs/decisions.md`, 2026-12-20.)
+
 1. Read the request text and the must-have columns (rent, area, rooms, pets, part of the city) from page 2 of the form.
 2. Read the listing: title, price, area, rooms, location, features, description.
 3. Each rater works in **their own copy** of the sheet and writes one number, 0–3, per row in their column (`rater1` = Irfan, `rater2` = Amila).

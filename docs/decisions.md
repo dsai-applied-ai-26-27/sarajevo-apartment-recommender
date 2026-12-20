@@ -135,3 +135,28 @@ before the first development run. Each pair was then compared field by field.
     IDs posted almost together; the second adds balcony and intercom. Treated as one flat posted twice.
 - Decision: 55204608 is dropped in code (`DUPLICATES_DROPPED` in `scripts/baseline.py`). The frozen file
   is unchanged; every method sees **433 listings**.
+
+## 2026-12-20 — The must-have 0-rule is applied in code
+
+Written after the development ratings were in, and **before any test request is scored**.
+
+The rating guide says a listing that breaks a page-2 must-have, or cannot be checked against one,
+is rated 0. In the development ratings (`ratings_dev.csv`, 96 rows) 75 rows break or cannot be checked
+against a must-have, yet Irfan gave them more than 0 in about two thirds of cases and Amila in about half.
+nDCG@5 then gives credit to listings the person could not take, which is the mistake our metric is
+meant to catch, and the two raters disagreed most on exactly these rows.
+
+Decision (team, 20 December 2026):
+
+- The rule stays as written in `docs/rating_guide.md`; we do not change it to fit the ratings.
+- From now on **code applies it**: `apply_must_have_rule` in `scripts/baseline.py` sets both ratings
+  to 0 for every listing that breaks or cannot be checked against price, area, rooms or pets (same check
+  as violation rate@5). `rating_sheet` fills those rows with 0 and a `must_have` note, so raters only
+  score listings that pass. Part of the city is still judged by the raters.
+- nDCG@5 with the rule applied is the primary number, for the development set now and for the test
+  set in the 4 January report. The number from the ratings exactly as written is printed next to it.
+- The raw development ratings are kept unchanged on Drive.
+
+Effect on validation (dev) nDCG@5: baseline 0.755 → 0.506, reference 0.466 → 0.120. The baseline
+beats the reference under both. Notebook `notebooks/04_baseline.ipynb` prints both numbers.
+
