@@ -78,7 +78,7 @@ Every number below is on the **validation (dev) requests**. The test requests st
 - **Listings:** frozen CITY Nekretnine file, SHA-256 checked in the notebook (434 rows; 433 after the one reposted listing is dropped in code, `docs/decisions.md`).
 - **Split file:** yes, the one named in the four answers: `scripts/split_requests.py`, seed 2026, run once by Amila Snagić. `dev.csv` SHA-256 `b0b810ab7abc92812e7042d681b288568ddfc5e5e724656a347a82edfbb67615`; 10 dev requests (R004, R009, R011, R012, R015, R016, R022, R023, R024, R028). The notebook never reads `test.csv`.
 - **Run time:** 23 s. **Seed:** 2026.
-- **Re-run with ratings:** Tarik Bajrović, 20 December 2026, same notebook, *Run all*, fresh clone (commit `ba6dc8c`, no code changes since the first run), with `RentalFinder/results/ratings_dev.csv` on Drive. Run time 29 s. The nDCG@5 numbers from the ratings as written come from this run. The numbers with the must-have 0-rule applied in code (decision 2026-12-20 in `docs/decisions.md`) come from the same notebook after that change: [commit and date of the run].
+- **Re-run with ratings:** Tarik Bajrović, 20 December 2026, same notebook, *Run all*, fresh clone (commit `ba6dc8c`, no code changes since the first run), with `RentalFinder/results/ratings_dev.csv` on Drive. Run time 29 s. The nDCG@5 numbers from the ratings as written come from this run. The numbers with the must-have 0-rule applied in code (decision 2026-12-20 in `docs/decisions.md`) come from the same notebook after that change: Tarik Bajrović, 20 December 2026, *Run all*, fresh clone (commit `f40d6bf`), run time 52 s.
 
 ## 2. Baseline
 
