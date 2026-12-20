@@ -149,5 +149,5 @@ Each id is a dev request and a listing in the frozen set. "Costly" means the mis
 
 ## 7. Our feedback
 
-[One short paragraph: the change named in the professor's feedback, and what we changed.]
-**File changed:** `[path]`
+There was no written feedback for this file. In class on 14 December the professor said the project is in good shape but the baseline result was still missing: the sheet had violation rates but no nDCG@5, because the ratings were not finished. We finished it. Both raters scored all 96 pooled dev listings, the notebook was re-run with the ratings, and parts 2 and 4 now give validation nDCG@5 with bootstrap intervals for the baseline and the reference (baseline wins). Scoring also showed that the raters gave credit to listings that break a must-have, so the rating guide's 0-rule is now applied in code, decided and committed on 20 December before any test request is scored. Earlier, the Week 9 feedback put the data mark at risk; both conditions are met (see the top of this file).
+**Files changed:** `docs/comparison_2026-12-14.md` (parts 1, 2, 4, 6), `scripts/baseline.py` (`apply_must_have_rule`), `notebooks/04_baseline.ipynb` (section 5), `docs/decisions.md` (2026-12-20), `docs/rating_guide.md`.
