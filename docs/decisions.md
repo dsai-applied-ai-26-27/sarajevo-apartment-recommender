@@ -160,3 +160,38 @@ Decision (team, 20 December 2026):
 Effect on validation (dev) nDCG@5: baseline 0.755 → 0.506, reference 0.466 → 0.120. The baseline
 beats the reference under both. Notebook `notebooks/04_baseline.ipynb` prints both numbers.
 
+
+## 2026-12-28 — Our approach fixed before its first development run
+
+Written before the Llama approach is run on any development request, and before any test request is scored.
+
+**Method** (`scripts/llama_approach.py`, run by `notebooks/05_llama.ipynb`):
+
+1. **Extraction.** Llama 3.1 8B Instruct (`meta-llama/Llama-3.1-8B-Instruct`, 4-bit NF4 on a Colab T4, greedy decoding)
+   reads the request **text** and returns JSON: max price, area range, rooms (required, only wished, or implied by the
+   number of people), pets, "not on the ground floor", wanted parts of the city, other wishes. The page-2 answers are
+   never given to the system. A budget or area number is kept only if it is written in the request; otherwise the
+   baseline rules' value is used. The room count is not checked this way, because it can be implied by the number of
+   people. Pets = rules OR Llama. The three prompt examples were written for the prompt; none is a dev or test request.
+2. **Hard filter.** Same check as the baseline (`b.check`), plus max area and ground floor. A wish
+   ("po mogućnosti dvosoban") never removes a listing.
+3. **Candidates.** The 15 best survivors by the baseline's TF-IDF word overlap, plus fixed bonuses of 0.20 for a wanted
+   part of the city and 0.10 for a wished room count.
+4. **Re-ranking** (Hou et al. 2024). Llama picks the best 5 of the 15, three times with the candidates shuffled (seeded by
+   request ID); the lists are merged by Borda count; IDs that are not candidates are dropped; empty slots are filled in
+   candidate order. For a request that needs pets, listings that allow pets come first (same rule as the baseline).
+
+All settings above (prompts version `2026-12-28-v1`, 15 candidates, 3 shuffles, the two bonuses) are fixed now and are not
+tuned on the test set. The prompt rules were written after we studied the baseline's errors on the dev requests
+(`docs/comparison_2026-12-14.md`, part 5) and cover the same cases, e.g. "od 50 do 60 m2" and room count from the number of
+people. The dev result may therefore be optimistic; the test set is the independent check. Every Llama answer is cached on Drive (`results/llm_cache_llama_dev.json`), so a re-run reproduces
+the same lists.
+
+**Evaluation**, the same as the baseline: nDCG@5 with the must-have 0-rule applied in code, violation and unverified
+rate@5, 95% bootstrap over requests, plus the paired difference (approach minus baseline) with its bootstrap interval.
+Listings Llama returns that nobody has rated go to the two raters in a separate sheet (`rating_sheet_llama_dev.csv`),
+shuffled and without method or rank; rows that break a must-have are already 0. All three methods are then scored on the
+same, larger pool of ratings, so the baseline's dev number can move a little from 0.506 (the ideal DCG uses every rated
+listing of the request). Known limit: the raters know the new sheet contains only listings from the new method.
+
+The test file stays unopened until the approach is run on the dev requests and this code is committed and frozen.
